@@ -1,71 +1,81 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <!-- compare-slider logo v1.0.0 — split before/after tile (gray vs vivid)
-       with a glass divider + knob in the middle. Liquid-glass refraction
-       (#liquid: feTurbulence + feDisplacementMap, scale 8), as in toastlet. -->
+  <!-- compare-slider logo v1.0.0 — liquid glass tile, neon green:
+       same recipe as form-keeper/toastlet (translucent fill, white rim,
+       SVG refraction filter #liquid: feTurbulence + feDisplacementMap, scale 8) -->
   <defs>
-    <linearGradient id="graySide" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#cbd5e1"/>
-      <stop offset="1" stop-color="#64748b"/>
-    </linearGradient>
-    <linearGradient id="vividSide" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#86ffab"/>
-      <stop offset="1" stop-color="#00c853"/>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".30"/>
+      <stop offset=".45" stop-color="#86FFAB" stop-opacity=".20"/>
+      <stop offset="1" stop-color="#00C853" stop-opacity=".58"/>
     </linearGradient>
     <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity=".45"/>
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".5"/>
       <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="knobGlass" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity=".55"/>
-      <stop offset="1" stop-color="#ffffff" stop-opacity=".18"/>
+    <linearGradient id="grayHalf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D1D5DB"/>
+      <stop offset="1" stop-color="#9CA3AF"/>
+    </linearGradient>
+    <linearGradient id="greenHalf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22FF88"/>
+      <stop offset="1" stop-color="#00C853"/>
+    </linearGradient>
+    <linearGradient id="knob" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".45"/>
     </linearGradient>
     <filter id="liquid" x="-20%" y="-20%" width="140%" height="140%">
       <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="7" result="n"/>
       <feDisplacementMap in="SourceGraphic" in2="n" scale="8"/>
     </filter>
     <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
-      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity=".30"/>
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity=".28"/>
     </filter>
     <filter id="txtShadow" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#052e16" flood-opacity=".45"/>
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#052E16" flood-opacity=".45"/>
     </filter>
     <clipPath id="tileClip">
       <rect x="24" y="24" width="464" height="464" rx="116"/>
     </clipPath>
+    <clipPath id="frameClip">
+      <rect x="136" y="104" width="240" height="180" rx="20"/>
+    </clipPath>
   </defs>
 
-  <!-- split tile: gray "before" on the left, vivid "after" on the right -->
+  <!-- liquid glass tile (filtered: refraction wobble on the edges) -->
   <g filter="url(#liquid)">
+    <rect x="24" y="24" width="464" height="464" rx="116" fill="url(#glass)" stroke="#ffffff" stroke-opacity=".5" stroke-width="2"/>
     <g clip-path="url(#tileClip)">
-      <rect x="24" y="24" width="232" height="464" fill="url(#graySide)"/>
-      <rect x="256" y="24" width="232" height="464" fill="url(#vividSide)"/>
-      <!-- gray mountains + pale sun (before) -->
-      <circle cx="150" cy="150" r="34" fill="#e2e8f0" opacity=".85"/>
-      <path d="M 24 400 L 130 250 L 210 360 L 256 300 L 256 488 L 24 488 Z" fill="#475569" opacity=".75"/>
-      <!-- vivid mountains + warm sun (after) -->
-      <circle cx="372" cy="150" r="34" fill="#d9f99d" opacity=".95"/>
-      <path d="M 256 300 L 330 220 L 400 340 L 488 260 L 488 488 L 256 488 Z" fill="#065f46" opacity=".75"/>
-      <!-- top shine -->
       <ellipse cx="256" cy="48" rx="330" ry="110" fill="url(#shine)"/>
+      <rect x="-40" y="150" width="120" height="420" fill="#ffffff" opacity=".10" transform="rotate(24 20 360)"/>
       <!-- bright top rim -->
       <path d="M 140 28 A 116 116 0 0 1 372 28" fill="none" stroke="#ffffff" stroke-opacity=".65" stroke-width="3" stroke-linecap="round"/>
     </g>
-    <rect x="24" y="24" width="464" height="464" rx="116" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width="2"/>
   </g>
 
-  <!-- glass divider line down the middle -->
-  <rect x="250" y="24" width="12" height="464" fill="#ffffff" fill-opacity=".38" stroke="#ffffff" stroke-opacity=".55" stroke-width="1"/>
-
-  <!-- glass knob with left/right chevrons -->
+  <!-- before/after split frame: muted gray "before", vivid green "after" -->
   <g filter="url(#soft)">
-    <circle cx="256" cy="256" r="54" fill="url(#knobGlass)" stroke="#ffffff" stroke-opacity=".65" stroke-width="2"/>
-    <circle cx="256" cy="256" r="54" fill="none" stroke="#ffffff" stroke-opacity=".25" stroke-width="1" transform="translate(0 -2)"/>
-    <g fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M 238 240 L 222 256 L 238 272"/>
-      <path d="M 274 240 L 290 256 L 274 272"/>
+    <g clip-path="url(#frameClip)">
+      <rect x="136" y="104" width="120" height="180" fill="url(#grayHalf)"/>
+      <rect x="256" y="104" width="120" height="180" fill="url(#greenHalf)"/>
+      <!-- sun / moon dots -->
+      <circle cx="196" cy="150" r="16" fill="#6B7280" opacity=".8"/>
+      <circle cx="316" cy="150" r="16" fill="#ffffff" opacity=".9"/>
+      <!-- horizon lines -->
+      <rect x="136" y="216" width="120" height="8" rx="4" fill="#6B7280" opacity=".55"/>
+      <rect x="256" y="216" width="120" height="8" rx="4" fill="#ffffff" opacity=".55"/>
+    </g>
+    <rect x="136" y="104" width="240" height="180" rx="20" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="2"/>
+    <!-- glass divider -->
+    <line x1="256" y1="104" x2="256" y2="284" stroke="#ffffff" stroke-opacity=".95" stroke-width="4"/>
+    <!-- round glass knob with chevrons -->
+    <circle cx="256" cy="194" r="30" fill="url(#knob)" stroke="#ffffff" stroke-opacity=".9" stroke-width="2"/>
+    <g stroke="#052E16" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M 246 186 L 236 194 L 246 202"/>
+      <path d="M 266 186 L 276 194 L 266 202"/>
     </g>
   </g>
 
   <!-- wordmark: white fill + dark outline halo so it reads on dark AND light backgrounds -->
-  <text x="256" y="436" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="34" font-weight="700" fill="#ffffff" stroke="#052e16" stroke-width="6" stroke-opacity=".55" paint-order="stroke" letter-spacing=".5" filter="url(#txtShadow)">compare-slider</text>
+  <text x="256" y="432" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="42" font-weight="700" fill="#ffffff" stroke="#052E16" stroke-width="7" stroke-opacity=".55" paint-order="stroke" letter-spacing="0.5" filter="url(#txtShadow)">compare-slider</text>
 </svg>
