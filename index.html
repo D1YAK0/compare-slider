@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>compare-slider — before/after image comparison</title>
+<meta name="description" content="Minimal, smooth before/after image comparison in one file. Zero dependencies, no build step — drag the glass handle.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #04140a;
+    --bg2: #071f12;
+    --ink: #f0fff4;
+    --muted: #a9d6b6;
+    --dim: #6fae86;
+    --sky: #22ff88;
+    --blue: #00b359;
+    --deep: #047857;
+    --glass: rgba(255,255,255,.06);
+    --line: rgba(255,255,255,.14);
+    --code-bg: #072117;
+    --green: #22ff88;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    background: linear-gradient(160deg, var(--bg), var(--bg2) 60%, #06301c);
+    min-height: 100vh;
+  }
+  .blobs { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .5; }
+  .b1 { width: 520px; height: 520px; left: -120px; top: -80px; background: radial-gradient(circle, #00e676, transparent 70%); }
+  .b2 { width: 420px; height: 420px; right: -100px; top: 240px; background: radial-gradient(circle, #22ff88, transparent 70%); opacity: .35; }
+  .b3 { width: 460px; height: 460px; left: 30%; bottom: -180px; background: radial-gradient(circle, #047857, transparent 70%); opacity: .4; }
+  .wrap { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 0 20px 80px; }
+  a { color: var(--sky); }
+  code { font: .9em/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--code-bg); color: #bbf7d0; padding: 2px 6px; border-radius: 6px; }
+  pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; overflow-x: auto; font-size: 14px; line-height: 1.55; }
+  pre code { background: none; padding: 0; color: #dcfce7; }
+  h1 { font-size: 44px; line-height: 1.1; margin: 12px 0 8px; letter-spacing: -1px; }
+  h2 { font-size: 28px; margin: 56px 0 12px; letter-spacing: -.5px; }
+  h3 { font-size: 19px; margin: 28px 0 8px; }
+  p { color: var(--muted); }
+  p strong, li strong { color: var(--ink); }
+  li { color: var(--muted); }
+  .tagline { font-size: 19px; color: var(--muted); margin: 0 0 24px; }
+  .glass {
+    background: var(--glass);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  nav { display: flex; align-items: center; gap: 10px; padding: 18px 0; }
+  nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: var(--ink); text-decoration: none; }
+  nav .brand img { width: 34px; height: 34px; border-radius: 9px; }
+  nav .links { margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; }
+  nav .links a { color: var(--muted); text-decoration: none; padding: 6px 12px; border-radius: 8px; font-size: 14px; }
+  nav .links a:hover { color: var(--ink); background: var(--glass); }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 600; color: #fff;
+    background: var(--deep); border-radius: 999px; padding: 4px 12px;
+  }
+  .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+  .hero { text-align: center; padding: 44px 0 8px; }
+  .hero img.logo { width: 168px; height: 168px; filter: drop-shadow(0 18px 40px rgba(34,255,136,.45)); }
+  .hero .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 26px 0 8px; }
+  .btn {
+    display: inline-block; padding: 12px 22px; border-radius: 12px;
+    font-weight: 600; text-decoration: none; font-size: 15px; border: 1px solid transparent;
+  }
+  .btn-primary { background: linear-gradient(135deg, #22ff88, #00b359); color: #052e16; box-shadow: 0 0 24px rgba(34,255,136,.35); }
+  .btn-ghost { background: var(--glass); border-color: var(--line); color: var(--ink); }
+  .btn:hover { filter: brightness(1.12); }
+  .cdn-box { position: relative; max-width: 720px; margin: 18px auto 0; text-align: left; }
+  .cdn-box pre { margin: 0; font-size: 12.5px; }
+  .copy-btn {
+    display: block; margin: 10px 0 0 auto;
+    background: rgba(255,255,255,.1); color: var(--ink); border: 1px solid var(--line);
+    border-radius: 8px; padding: 5px 12px; font-size: 13px; cursor: pointer;
+  }
+  .copy-btn:hover { background: rgba(255,255,255,.2); }
+  section { margin-top: 8px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 700px) { .cols { grid-template-columns: 1fr; } h1 { font-size: 34px; } }
+  .card { padding: 20px 22px; }
+  .card h3 { margin-top: 0; }
+  .card p { margin: 6px 0; font-size: 15px; }
+  .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  .demo-grid > * { min-width: 0; }
+  @media (max-width: 760px) { .demo-grid { grid-template-columns: 1fr; } }
+  .demo-panel { padding: 22px; }
+  .demo-panel h3 { margin-top: 0; }
+  .demo-panel h3:not(:first-child) { margin-top: 22px; }
+  .demo-panel p { font-size: 14px; margin: 4px 0 12px; }
+  .demo-panel .compare-slider { border-radius: 12px; }
+  .vertical-wrap { max-width: 360px; margin: 0 auto; }
+  .vertical-wrap .compare-slider { aspect-ratio: 4 / 5; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .demo-btn {
+    font: inherit; font-size: 14px; color: var(--ink); background: rgba(255,255,255,.08);
+    border: 1px solid var(--line); border-radius: 8px; padding: 9px 14px; cursor: pointer;
+  }
+  .demo-btn:hover { background: rgba(255,255,255,.18); }
+  .demo-btn.primary { background: var(--deep); border-color: #22ff88; }
+  #log {
+    background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px;
+    padding: 12px 14px; font-family: ui-monospace, monospace; font-size: 13px;
+    color: #86efac; max-height: 180px; overflow: auto; white-space: pre-wrap;
+  }
+  #log:empty::before { content: "Events will appear here…"; color: var(--dim); }
+  #pos { color: #86efac; font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 12px 0; }
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); color: var(--muted); vertical-align: top; }
+  th { color: var(--ink); font-size: 14px; }
+  td code { white-space: nowrap; }
+  footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--dim); font-size: 14px; text-align: center; }
+  @media (max-width: 640px) {
+    .wrap { padding: 0 16px 56px; }
+    nav { padding: 12px 0; flex-wrap: wrap; row-gap: 8px; }
+    nav .brand { font-size: 16px; }
+    nav .brand img { width: 30px; height: 30px; }
+    nav .links { flex: 1 1 100%; margin-left: 0; gap: 2px; }
+    nav .links a { padding: 6px 10px; font-size: 13px; }
+    .badge { font-size: 12px; padding: 3px 10px; }
+    .hero { padding: 20px 0 4px; }
+    .hero img.logo { width: 96px; height: 96px; }
+    h1 { font-size: 30px; }
+    .tagline { font-size: 16px; margin-bottom: 18px; }
+    .hero .cta { margin: 18px 0 4px; gap: 10px; }
+    .btn { padding: 11px 18px; font-size: 14px; }
+    h2 { font-size: 23px; margin: 36px 0 10px; }
+    h3 { font-size: 17px; margin: 22px 0 8px; }
+    .card { padding: 16px 18px; }
+    .demo-panel { padding: 16px; }
+    .demo-panel h3:not(:first-child) { margin-top: 18px; }
+    footer { margin-top: 44px; }
+    pre { font-size: 13px; padding: 12px 14px; }
+    table { font-size: 13.5px; }
+    th, td { padding: 8px 10px; }
+    td code { white-space: normal; }
+  }
+</style>
+</head>
+<body>
+<div class="blobs"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="wrap">
+
+  <nav>
+    <a class="brand" href="#"><img src="logo.svg" alt=""> compare-slider</a>
+    <span class="badge"><span class="dot"></span> v1.0.0</span>
+    <div class="links">
+      <a href="#demo">Demo</a>
+      <a href="#install">Install</a>
+      <a href="#api">API</a>
+      <a href="https://github.com/D1YAK0/compare-slider">GitHub</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <img class="logo" src="logo.svg" alt="compare-slider logo">
+    <h1>Drag between before and after.</h1>
+    <p class="tagline">Minimal, smooth before/after image comparison in one file. Zero dependencies, no build step — drag the glass handle in the middle.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="#demo">Try the live demo</a>
+      <a class="btn btn-ghost" href="https://github.com/D1YAK0/compare-slider">View on GitHub</a>
+    </div>
+    <div class="cdn-box">
+      <pre><code id="cdn-code">&lt;script src="https://cdn.jsdelivr.net/gh/D1YAK0/compare-slider@main/compare-slider.js"&gt;&lt;/script&gt;
+&lt;script&gt;new CompareSlider(document.querySelector('#hero'));&lt;/script&gt;</code></pre>
+      <button class="copy-btn" id="copy-cdn" type="button">Copy</button>
+      <pre><code>npm install compare-slider</code></pre>
+    </div>
+  </header>
+
+  <section id="features">
+    <h2>Why compare-slider</h2>
+    <div class="cols">
+      <div class="card glass">
+        <h3>Handle-only drag</h3>
+        <p>Only the round glass knob in the middle moves the divider — mouse, touch, or pen. Dragging or tapping the photos does nothing, so the page still scrolls normally on phones.</p>
+      </div>
+      <div class="card glass">
+        <h3>Glass by design</h3>
+        <p>A frosted knob, a hairline divider, and small label pills with <code>backdrop-filter</code> blur — readable over light and dark photos alike, and it respects <code>prefers-reduced-motion</code>.</p>
+      </div>
+      <div class="card glass">
+        <h3>Keyboard &amp; accessible</h3>
+        <p>The knob is focusable (<code>role="slider"</code>): arrow keys move it 5% (Shift: 10%), Home/End jump to 0/100. Labels are plain text — HTML never runs.</p>
+      </div>
+      <div class="card glass">
+        <h3>One file, zero deps</h3>
+        <p>17 KB, ~5 KB gzipped. No build step, no framework, no network requests, no telemetry. It injects one small <code>&lt;style&gt;</code> tag and nothing else.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo">
+    <h2>Live demo</h2>
+    <p>Same photo: grayscale before, color after. Drag the glass handle in the middle — or focus it and use the arrow keys. Position: <span id="pos">50</span>%</p>
+    <div class="demo-grid">
+      <div class="demo-panel glass">
+        <h3>Horizontal</h3>
+        <p>Green forest stream — drag the handle left and right.</p>
+        <div class="compare-slider" id="hero-demo"></div>
+        <div class="row" style="margin-top: 14px;">
+          <button class="demo-btn" type="button" onclick="heroSlider.setPosition(0)">0%</button>
+          <button class="demo-btn" type="button" onclick="heroSlider.setPosition(25)">25%</button>
+          <button class="demo-btn primary" type="button" onclick="heroSlider.setPosition(50)">50%</button>
+          <button class="demo-btn" type="button" onclick="heroSlider.setPosition(75)">75%</button>
+          <button class="demo-btn" type="button" onclick="heroSlider.setPosition(100)">100%</button>
+        </div>
+        <h3>Event log</h3>
+        <p><code>compare:ready</code> and <code>compare:change</code> events, live.</p>
+        <div id="log"></div>
+      </div>
+      <div class="demo-panel glass">
+        <h3>Vertical</h3>
+        <p>Same idea, up and down instead of left and right.</p>
+        <div class="vertical-wrap">
+          <div class="compare-slider" id="vertical-demo"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2>Install</h2>
+    <p>No build step, no package manager needed. Either load it from the CDN, install from npm, or copy <code>compare-slider.js</code> into your project and load it with a plain <code>&lt;script&gt;</code> tag.</p>
+    <pre><code>&lt;!-- CDN (jsDelivr, serves the file straight from GitHub) --&gt;
+&lt;script src="https://cdn.jsdelivr.net/gh/D1YAK0/compare-slider@main/compare-slider.js"&gt;&lt;/script&gt;
+
+&lt;!-- npm --&gt;
+npm install compare-slider</code></pre>
+    <pre><code>&lt;div class="compare-slider"&gt;
+  &lt;img src="before.jpg" alt="Before"&gt;
+  &lt;img src="after.jpg" alt="After"&gt;
+&lt;/div&gt;
+&lt;script src="compare-slider.js"&gt;&lt;/script&gt;</code></pre>
+  </section>
+
+  <section id="api">
+    <h2>API</h2>
+    <h3>Methods</h3>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Call</th><th>Does what</th></tr>
+      <tr><td><code>new CompareSlider(el, opts)</code></td><td>Create a slider from a container with two <code>&lt;img&gt;</code> children</td></tr>
+      <tr><td><code>CompareSlider.create(el, opts)</code></td><td>Same, but <code>opts.before</code> / <code>opts.after</code> image URLs work too</td></tr>
+      <tr><td><code>CompareSlider.createAll(root)</code></td><td>Create sliders for every <code>.compare-slider</code> under <code>root</code></td></tr>
+      <tr><td><code>CompareSlider.init(options)</code></td><td>Set global defaults for every slider</td></tr>
+      <tr><td><code>slider.setPosition(n, opts)</code></td><td>Glide the divider to <code>n</code> (0–100); <code>{ animate: false }</code> jumps</td></tr>
+      <tr><td><code>slider.getPosition()</code></td><td>Current divider position, 0–100</td></tr>
+      <tr><td><code>slider.destroy()</code></td><td>Remove the slider chrome, leave the images in place</td></tr>
+      <tr><td><code>CompareSlider.version</code></td><td><code>'1.0.0'</code></td></tr>
+    </table>
+    </div>
+    <h3>Options</h3>
+    <p>Per slider (<code>new CompareSlider(el, {...})</code>) or global (<code>CompareSlider.init({...})</code>, or <code>window.CompareSliderConfig</code> set before the script loads).</p>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Option</th><th>Default</th><th>Does what</th></tr>
+      <tr><td><code>position</code></td><td><code>50</code></td><td>Initial divider position, 0–100</td></tr>
+      <tr><td><code>orientation</code></td><td><code>'horizontal'</code></td><td><code>'horizontal'</code> or <code>'vertical'</code></td></tr>
+      <tr><td><code>labels</code></td><td><code>true</code></td><td>Show the small Before/After pills</td></tr>
+      <tr><td><code>beforeLabel</code> / <code>afterLabel</code></td><td><code>'Before'</code> / <code>'After'</code></td><td>Label text (plain text only)</td></tr>
+      <tr><td><code>smooth</code></td><td><code>true</code></td><td>Animate <code>setPosition</code> moves</td></tr>
+      <tr><td><code>before</code> / <code>after</code></td><td>—</td><td>Image URLs instead of <code>&lt;img&gt;</code> children</td></tr>
+    </table>
+    </div>
+    <p>Set <code>window.CompareSliderNoAuto = true</code> before loading to skip auto-init — then create sliders yourself with <code>new CompareSlider(...)</code>.</p>
+    <h3>Events</h3>
+    <p>CustomEvents on the container, with <code>detail: { position }</code>:</p>
+    <pre><code>el.addEventListener('compare:ready', e =&gt; console.log('ready at', e.detail.position));
+el.addEventListener('compare:change', e =&gt; console.log('moved to', e.detail.position));</code></pre>
+  </section>
+
+  <section id="notes">
+    <h2>Honest notes</h2>
+    <ul>
+      <li><strong>Images fill with <code>object-fit: cover</code>.</strong> Different-sized images just crop. The box takes its shape from the first image's aspect ratio.</li>
+      <li><strong>Labels are plain text.</strong> Anything you pass is rendered with <code>textContent</code> — HTML tags show up as text, never run.</li>
+      <li><strong>One <code>&lt;style&gt;</code> tag, no CSS file, no network requests, no telemetry.</strong> The library never talks to the internet.</li>
+      <li><strong>Accessibility:</strong> the knob has <code>role="slider"</code> with <code>aria-valuenow</code> / <code>aria-valuemin</code> / <code>aria-valuemax</code>. Animations respect <code>prefers-reduced-motion</code>.</li>
+      <li><strong>Not included (on purpose):</strong> no zoom, no magnifier, no image upload, no AI. If you need those, this is the wrong library — on purpose.</li>
+    </ul>
+  </section>
+
+  <footer>
+    compare-slider v1.0.0 — MIT License, Copyright (c) 2026 D1YAK0 ·
+    <a href="https://github.com/D1YAK0/compare-slider">github.com/D1YAK0/compare-slider</a> ·
+    <a href="https://www.npmjs.com/package/compare-slider">npm</a>
+  </footer>
+
+</div>
+
+<script src="compare-slider.js"></script>
+<script>
+  var log = document.getElementById('log');
+  var pos = document.getElementById('pos');
+  function note(text) {
+    log.textContent += text + '\n';
+    log.scrollTop = log.scrollHeight;
+  }
+  document.addEventListener('compare:ready', function (e) {
+    note('ready  #' + (e.target.id || e.target.className) + ' @ ' + e.detail.position + '%');
+  });
+  document.addEventListener('compare:change', function (e) {
+    if (e.target.id === 'hero-demo') pos.textContent = Math.round(e.detail.position);
+  });
+
+  var heroSlider = CompareSlider.create(document.getElementById('hero-demo'), {
+    before: 'https://picsum.photos/id/28/900/600?grayscale',
+    after: 'https://picsum.photos/id/28/900/600',
+    beforeLabel: 'Before',
+    afterLabel: 'After'
+  });
+
+  var verticalSlider = CompareSlider.create(document.getElementById('vertical-demo'), {
+    before: 'https://picsum.photos/id/940/900/1200?grayscale',
+    after: 'https://picsum.photos/id/940/900/1200',
+    orientation: 'vertical',
+    beforeLabel: 'Before',
+    afterLabel: 'After'
+  });
+
+  document.getElementById('copy-cdn').addEventListener('click', function () {
+    var text = document.getElementById('cdn-code').textContent;
+    var btn = this;
+    function done(ok) { btn.textContent = ok ? 'Copied!' : 'Copy failed'; setTimeout(function () { btn.textContent = 'Copy'; }, 1500); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+    } else { done(false); }
+  });
+</script>
+</body>
+</html>
